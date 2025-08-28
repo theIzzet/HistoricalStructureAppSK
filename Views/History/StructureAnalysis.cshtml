@@ -1,0 +1,141 @@
+﻿@model HistoricalStructureApp.Services.HistoricalStructureAnalysis
+
+@{
+    ViewData["Title"] = "Tarihi Yapı Rehberi";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h3>@Model.Name Rehberi</h3>
+                    <a href="@Url.Action("Index")" class="btn btn-light btn-sm">
+                        <i class="fas fa-arrow-left"></i> Yeni Yapı Ara
+                    </a>
+                </div>
+
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.Error))
+                    {
+                        <div class="alert alert-danger">@Model.Error</div>
+                    }
+                    else
+                    {
+                        <div class="structure-image mb-4 text-center">
+                            
+                            <div class="image-placeholder bg-light p-5">
+                                <i class="fas fa-landmark fa-5x text-muted"></i>
+                                <p class="mt-2">@Model.Name</p>
+                            </div>
+                        </div>
+
+                        <div class="basic-info mb-4">
+                            <h4><i class="fas fa-info-circle"></i> Temel Bilgiler</h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Konum:</strong> @Model.Location</p>
+                                    <p><strong>Yapım Tarihi:</strong> @Model.ConstructionDate</p>
+                                    <p><strong>Mimar:</strong> @(string.IsNullOrEmpty(Model.Architect) ? "Bilinmiyor" : Model.Architect)</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Yaptıran:</strong> @(string.IsNullOrEmpty(Model.CommissionedBy) ? "Bilinmiyor" : Model.CommissionedBy)</p>
+                                    <p><strong>Mimari Tarz:</strong> @Model.ArchitecturalStyle</p>
+                                    <p><strong>Güncel Kullanım:</strong> @Model.CurrentUse</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="description-section mb-4">
+                            <h4><i class="fas fa-book-open"></i> Detaylı Tanım</h4>
+                            <p>@Model.Description</p>
+                        </div>
+
+                        <div class="purpose-section mb-4">
+                            <h4><i class="fas fa-bullseye"></i> Yapılış Amacı</h4>
+                            <p>@Model.Purpose</p>
+                        </div>
+
+                        <div class="significance-section mb-4">
+                            <h4><i class="fas fa-star"></i> Tarihi Önemi</h4>
+                            <p>@Model.HistoricalSignificance</p>
+                        </div>
+
+                        <div class="facts-section mb-4">
+                            <h4><i class="fas fa-lightbulb"></i> İlginç Bilgiler</h4>
+                            <ul>
+                                @foreach (var fact in Model.InterestingFacts)
+                                {
+                                    <li>@fact</li>
+                                }
+                            </ul>
+                        </div>
+
+                        <div class="tips-section mb-4">
+                            <h4><i class="fas fa-info-circle"></i> Ziyaretçi İpuçları</h4>
+                            <ul>
+                                @foreach (var tip in Model.VisitorTips)
+                                {
+                                    <li>@tip</li>
+                                }
+                            </ul>
+                        </div>
+
+                        <div class="question-section mt-5">
+                            <h4><i class="fas fa-question-circle"></i> Bu Yapı Hakkında Soru Sor</h4>
+                            <form asp-action="AskQuestion" method="post" class="mt-3">
+                                <div class="input-group">
+                                    <input type="text" name="question" class="form-control"
+                                           placeholder="Örneğin: Bu yapının en önemli özelliği nedir?">
+                                    <button class="btn btn-primary" type="submit">
+                                        <i class="fas fa-search"></i> Sor
+                                    </button>
+                                </div>
+                            </form>
+
+                            @if (ViewBag.Answer != null)
+                            {
+                                <div class="answer-card mt-3 p-3">
+                                    <h5>Soru: @ViewBag.Question</h5>
+                                    <p class="mb-0">@Html.Raw(ViewBag.Answer.Replace("\n", "<br>"))</p>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .image-placeholder {
+        border-radius: 5px;
+        border: 1px dashed #ccc;
+    }
+
+    .basic-info p {
+        margin-bottom: 0.5rem;
+    }
+
+    .answer-card {
+        background: #e9f7ef;
+        border-radius: 5px;
+        border-left: 4px solid #28a745;
+    }
+
+    .facts-section ul,
+    .tips-section ul {
+        list-style-type: none;
+        padding-left: 0;
+    }
+
+    .facts-section li:before,
+    .tips-section li:before {
+        content: "•";
+        color: #28a745;
+        display: inline-block;
+        width: 1em;
+        margin-left: -1em;
+    }
+</style>
